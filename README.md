@@ -3,102 +3,100 @@
 
 ![Qt](https://img.shields.io/badge/Qt-6.x%20(QML%20%7C%20C%2B%2B)-41CD52?logo=qt&logoColor=white)
 ![Tema](https://img.shields.io/badge/Tema%20A-Invernadero%20Automatizado-2E7D32)
-![Plataformas](https://img.shields.io/badge/Resoluci%C3%B3n-1024x600%20%7C%201920x1080-blue)
+![Plataformas](https://img.shields.io/badge/Resoluci%C3%B3n-1024x600%20%7C%201440x850-blue)
 ![Persistencia](https://img.shields.io/badge/Hist%C3%B3ricos-SQLite%20%7C%20Qt%20Graphs-orange)
 ![UPV](https://img.shields.io/badge/UPV-ETSINF%20%7C%20GIIROB-red)
 
 Proyecto de la asignatura **Interfaz Humano-Máquina (IHM)** del Grado en Informática Industrial y Robótica (**ETSINF - Universitat Politècnica de València**).
 
-La aplicación implementa una interfaz de supervisión y control centrada en el usuario para la gestión integral de **3 invernaderos de tomate y pimiento**, diseñada para operar de forma adaptativa tanto en el **panel táctil de la caseta de riego ($1024 \times 600$)** como en el **ordenador de escritorio de la oficina ($1920 \times 1080$)**.
+La aplicación implementa una interfaz de supervisión y control centrada en el usuario para la gestión integral de **3 invernaderos** (**Tomate Pera**, **Pimiento California** y **Pepino Holandés**), diseñada con una paleta ecológica adaptativa tanto para el **panel táctil de la caseta de riego ($1024 \times 600$)** como para el **monitor de escritorio de la oficina ($1440 \times 850$)**.
 
 ---
 
 ## 📋 Problema del Cliente y Objetivos
 
-El sistema reemplaza el controlador actual basado en pantalla de texto (únicamente comprensible para el instalador) por una interfaz gráfica intuitiva para agricultores y técnicos agrícolas, evitando pérdidas de cosecha como las provocadas por heladas nocturnas no detectadas a tiempo:
+El sistema reemplaza los controladores tradicionales basados en pantallas de texto por una interfaz gráfica intuitiva, evitando pérdidas de cosecha provocadas por heladas nocturnas, estrés hídrico o temporales no detectados a tiempo:
 
-* **Monitorización agronómica en tiempo real:** Temperatura y humedad (interior y exterior), humedad del suelo por sector de cultivo y radiación solar.
-* **Control de actuadores:** Gestión visual en modo **Automático** y **Manual** de bombas de riego, electroválvulas, ventanas cenitales, calefacción y mallas de sombreo.
-* **Gestión crítica de anomalías:** Detección inmediata y registro persistente de heladas, averías en bombas, pérdida de señal en sensores y cortes de suministro de agua.
+- **Control de acceso y seguridad operacional:** Pantalla de autenticación modal (`ViewContrasenya.qml`) que bloquea la manipulación de actuadores y parámetros críticos hasta validar credenciales.
+- **Monitorización agronómica avanzada en tiempo real:** Temperatura y humedad relativa (interior y exterior), cálculo automático del **Déficit de Presión de Vapor (DPV en kPa)**, radiación solar ($W/m^2$) y parámetros de sustrato por sector (**potencial mátrico**, **CE** y **pH**).
+- **Control dual de actuadores (Automático / Manual):** Gestión individual por invernadero de ventanas cenitales, calefacción, bomba de riego, malla de sombreo, nebulización (*fog*) y electroválvulas de sector, con interbloqueos de seguridad frente a temporal.
+- **Gestión prioritaria de alarmas (P1 / P2) y trazabilidad:** Banner superior persistente para alarmas críticas (P1), reconocimiento de incidencias, registro de cosechas ($kg/m^2$ y % de destrío) e histórico completo de eventos.
 
 ---
 
 ## 🏗️ Arquitectura y Estructura del Repositorio
 
-La aplicación sigue una separación estricta entre presentación (**QML**) y lógica (**C++**), comunicándose con el simulador del invernadero exclusivamente a través de su interfaz pública (propiedades y señales, sin modificar la clase base):
+El prototipo QML se empaqueta mediante el sistema de recursos de Qt (`qml.qrc`) bajo un proyecto **qmake** (`prototipo.pro`), separando el modelo de datos, la navegación y las vistas operativas:
 
 ```text
-proyecto_ihm/
-├── CMakeLists.txt              # Configuración de compilación Qt 6 (QML, C++, Qt Graphs/Charts, SQLite)
-├── main.cpp                    # Punto de entrada, exposición del simulador y arranque del motor QML
-├── simulator/                  # Clase C++ del simulador del invernadero (interfaz pública sin modificar)
-├── src/                        # Lógica de control en C++ y gestor de base de datos SQLite
-├── qml/                        # Interfaz gráfica en Qt Quick (QML)
-│   ├── Main.qml                # Layout principal adaptativo (caseta 1024x600 / oficina 1920x1080)
-│   ├── supervision/            # Parte 1: Supervisión general de los 3 invernaderos y control manual/auto
-│   ├── alarms/                 # Parte 2: Gestión de alarmas críticas, avisos y reconocimiento
-│   ├── trends/                 # Parte 3: Tendencias climáticas/hídricas e históricos (Qt Graphs / Charts)
-│   └── schedule/               # Parte 4: Programación de consignas de riego y control climático
-└── docs/                       # Documentación DCU (Entregables 1–5, entrevistas, HTA y manual de usuario)
+prototipo/
+├── prototipo.pro               # Archivo de proyecto Qt (qmake) y configuración de recursos
+├── main.cpp                    # Punto de entrada y arranque del motor QQmlApplicationEngine
+└── qml.qrc                     # Recursos QML empaquetados en el ejecutable (/)
+    ├── main.qml                # Ventana raíz, modelo de datos reactivo, lógica DPV y cambio de resolución
+    ├── ModeloDatos.qml         # Estructura base de datos agronómicos, sectores y estado inicial
+    ├── ViewContrasenya.qml     # Overlay modal de inicio de sesión y bloqueo de seguridad
+    ├── BarraGlobal.qml         # Navegación (5 vistas), telemetría exterior, modo Caseta/Oficina y banner P1
+    ├── ViewPrincipales.qml     # Vistas 1 y 2: Supervisión de 3 invernaderos, actuadores, sectores y cosecha
+    └── ViewGestion.qml         # Vistas 3, 4 y 5: Centro de alarmas (P1/P2), históricos y programación de reglas
 ```
 
-### Reparto de Módulos del Sistema
+### Vistas y Módulos del Sistema
 
-| Parte | Módulo Funcional | Descripción |
+| Vista | Módulo Funcional | Descripción |
 | :---: | :--- | :--- |
-| **1** | **Supervisión general** | Estado global de los 3 invernaderos de tomate y pimiento, lectura de sensores y accionamiento manual/automático |
-| **2** | **Alarmas** | Notificación prioritaria de fallos (helada, bomba averiada, sensor sin datos, corte de agua) y registro en SQLite |
-| **3** | **Tendencias e históricos** | Gráficas temporales de clima y riego mediante `Qt Graphs` / `Qt Charts` y consulta de eventos pasados |
-| **4** | **Programación del riego y del clima** | Configuración de ciclos de riego por sector y consignas de calefacción, ventanas y sombreo |
+| **Login** | **Control de Acceso** | Ventana modal centrada (`marc` / `contraseña`) que impide el acceso no autorizado a los actuadores |
+| **1** | **Supervisión General** | Tarjetas de los 3 invernaderos con Tª, HR, DPV calculado, radiación y conmutador Automático / Manual |
+| **2** | **Sectores y Cosecha** | Telemetría de sustrato (potencial mátrico, CE, pH), electroválvulas y formulario de registro de cosecha |
+| **3** | **Centro de Alarmas** | Listado priorizado por gravedad (`P1` Crítica / `P2` Aviso), reconocimiento y acceso directo al fallo |
+| **4** | **Históricos** | Registro cronológico unificado de alarmas, acciones manuales, cosechas y reglas ejecutadas |
+| **5** | **Programación** | Consulta y creación de reglas automatizadas por variable agronómica, acción y franja horaria |
 
 ---
 
 ## 🛠️ Requisitos Técnicos
 
-* **Framework:** **Qt 6** (versión instalada en los equipos de laboratorio de la ETSINF).
-* **Lenguajes:** **Qt Quick (QML)** para la interfaz y **C++17** para la lógica y persistencia.
-* **Módulos Qt autorizados:**
-  * `QtQuick` / `QtQuick.Controls`
-  * `QtGraphs` o `QtCharts` (gráficas de tendencias)
-  * `QtSql` (almacenamiento del histórico de alarmas y eventos en **SQLite**)
-* **Build System:** CMake `3.16+`.
+- **Framework:** **Qt 6** (`QtQuick`, `QtQuick.Controls.Basic`, `QtQuick.Layouts`).
+- **Lenguajes:** **QML** para la interfaz declarativa y lógica de prototipado; **C++17** para el arranque y futura integración con el simulador.
+- **Módulos adicionales (Entrega 5):** `QtGraphs` / `QtCharts` (curvas climáticas e hídricas) y `QtSql` (**SQLite**).
+- **Build System:** **qmake** (`prototipo.pro`).
 
 ---
 
-## 🚀 Compilación y Ejecución (Laboratorio)
+## 🚀 Compilación y Ejecución
 
 ### Desde Qt Creator
-1. Abre **Qt Creator** y selecciona **Abrir proyecto** (`Ctrl + O`) apuntando al archivo `CMakeLists.txt` raíz.
-2. Selecciona el kit de **Qt 6** disponible en el equipo del laboratorio.
+1. Abre **Qt Creator** y selecciona **Abrir proyecto** (`Ctrl + O`) apuntando al archivo `prototipo.pro`.
+2. Selecciona el kit de **Qt 6** instalado en el equipo.
 3. Compila con `Ctrl + B` y ejecuta con `Ctrl + R`.
+4. **Credenciales del prototipo:** Usuario `marc` · Contraseña `contraseña` (pre-rellenadas por defecto para agilizar pruebas).
 
 ### Desde Terminal
 ```bash
 mkdir build && cd build
-qt-cmake ..
-cmake --build . --parallel
-./proyecto_ihm
+qmake ../prototipo.pro
+make -j$(nproc)
+./prototipo
 ```
 
 ---
 
-## 🧪 Fallos Simulables y Validación
+## 🧪 Escenarios Simulables y Validación en el Prototipo
 
-Durante las pruebas de evaluación y defensa, el sistema responde ante los siguientes fallos inyectados desde el simulador del invernadero:
+La vista de **Supervisión General** incluye disparadores interactivos para validar la respuesta de la interfaz ante situaciones críticas:
 
-| Fallo en el Simulador | Consecuencia en el Invernadero | Comportamiento de la IHM |
+| Escenario Simulado | Condición Provocada | Comportamiento de la IHM |
 | :--- | :--- | :--- |
-| **❄️ Helada** | Caída térmica nocturna con riesgo de daño en tomate y pimiento | Alarma crítica inmediata, aviso de activación de calefacción y cierre de ventanas cenitales |
-| **⚙️ Bomba averiada** | Fallo en el grupo de impulsión de riego | Señalización del actuador en estado de error, alerta al operario y registro en histórico |
-| **📡 Sensor sin datos** | Pérdida de comunicación con sonda interior/exterior o de suelo | Indicador visual de dato no disponible (`N/A`) sin comprometer el resto de la supervisión |
-| **🚰 Corte de agua** | Falta de suministro hídrico en la red de riego | Alarma de suministro interrumpido y bloqueo preventivo de ciclos de riego |
+| **❄️ Helada en INV-03 (UC-02)** | Caída térmica a `3.1 °C` (< `4.0 °C`) con fallo de arranque automático en calefacción | Alarma crítica `P1`, banner rojo persistente superior, borde de alerta en tarjeta y resolución al activar calefacción en Modo Manual |
+| **🌬️ Viento Fuerte / Lluvia (AL-04)** | Temporal exterior detectado a nivel global | Cierre forzoso de ventanas cenitales en los 3 invernaderos, alarma `P2` y bloqueo de seguridad (`BLOQ. VIENTO`) en control manual |
+| **🌡️ DPV Fuera de Rango (AL-05)** | Déficit de presión de vapor en `1.83 kPa` (> `1.5 kPa`) en INV-02 | Resaltado preventivo en naranja del indicador DPV y aviso `P2` por riesgo de cierre estomático |
 
 ---
 
 ## 📅 Estado de Entregas (Proceso DCU)
 
-* [x] **Entrega 1 (15%):** Especificación de requisitos (entrevistas con usuarios del dominio agrícola, personas, Volere reducida y análisis de competencia)
-* [x] **Entrega 2 (15%):** Escenarios de tarea y uso, HTA, tabla de errores y casos de uso concretos
-* [x] **Entrega 3 (15%):** Diseño conceptual, objetos de tarea, diagrama de contenidos, asignación de funciones y diseño de alarmas
-* [ ] **Entrega 4 (15%):** Prototipo de baja fidelidad evaluado ($\ge 3$ usuarios) y prototipo navegable en QML (`tag: v0.4-prototipo`)
-* [ ] **Entrega 5 (30%):** Aplicación conectada al simulador, manual de usuario breve y demostración con fallos provocados (`tag: v1.0-final`)
+- [x] **Entrega 1 (15%):** Especificación de requisitos (entrevistas con usuarios del dominio agrícola, personas, Volere reducida y análisis de competencia)
+- [x] **Entrega 2 (15%):** Escenarios de tarea y uso, HTA, tabla de errores y casos de uso concretos
+- [x] **Entrega 3 (15%):** Diseño conceptual, objetos de tarea, diagrama de contenidos, asignación de funciones y diseño de alarmas
+- [ ] **Entrega 4 (15%):** Prototipo navegable completo en QML con estética ecológica, login modal, simulaciones de fallo y vista adaptativa Caseta/Oficina (`tag: v0.4-prototipo`)
+- [ ] **Entrega 5 (30%):** Conexión con el simulador C++, gráficas históricas en SQLite/Qt Graphs, manual de usuario y defensa final (`tag: v1.0-final`)
