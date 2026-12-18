@@ -130,7 +130,6 @@ Window {
         historico = copia
     }
 
-    // --- INTERFAZ PRINCIPAL (Bloqueada hasta iniciar sesión) ---
         ColumnLayout {
             anchors.fill: parent
             spacing: 0
