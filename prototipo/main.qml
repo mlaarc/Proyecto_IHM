@@ -10,7 +10,6 @@ Window {
     title: "Proyecto IHM - Supervisión de Invernaderos Automatizados (Prototipo Entrega 4)"
     color: "#F3F6F4"
 
-    // --- ESTADO GLOBAL (Accesible como 'root.' desde cualquier archivo hijo) ---
     property bool sesionIniciada: false
     property string rolUsuario: "Técnico"
     property bool esModoTactil: true
