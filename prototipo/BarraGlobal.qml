@@ -7,7 +7,6 @@ Rectangle {
     height: hayCritica ? 104 : 64
     color: "#1B4332"
 
-    // --- Componente reutilizable para botones de navegación y modo pantalla ---
     component BotonNav: Button {
         id: control
         background: Rectangle {
@@ -46,7 +45,6 @@ Rectangle {
             Layout.rightMargin: 12
             spacing: 8
 
-            // 1. Pestañas de Navegación
             Repeater {
                 model: [
                     "1. Supervisión",
@@ -66,7 +64,6 @@ Rectangle {
 
             Item { Layout.fillWidth: true }
 
-            // 2. Clima Exterior (Indicador informativo diferenciado)
             Rectangle {
                 color: "#122E22"
                 border.color: "#40916C"
@@ -83,7 +80,6 @@ Rectangle {
                 }
             }
 
-            // 3. Botón Modo Pantalla (Mismo estilo BotonNav que las ventanas)
             BotonNav {
                 text: root.esModoTactil ? "Caseta 1024x600" : "Oficina 1920x1080"
                 font.pixelSize: 12
@@ -93,7 +89,6 @@ Rectangle {
             }
         }
 
-        // Banner de Alarma Crítica P1
         Rectangle {
             visible: hayCritica
             Layout.fillWidth: true
