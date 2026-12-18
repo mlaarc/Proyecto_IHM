@@ -5,7 +5,6 @@ import QtQuick.Layouts
 Item {
     id: vistasPrin
 
-    // --- Componente reutilizable con la paleta ecológica ---
     component BotonEco: Button {
         id: control
         background: Rectangle {
@@ -28,9 +27,7 @@ Item {
         }
     }
 
-    // =========================================================
-    // VISTA 0: PANEL DE SUPERVISIÓN GENERAL (UC-01)
-    // =========================================================
+   
     ColumnLayout {
         visible: root.vistaActiva === 0
         anchors.fill: parent
@@ -197,9 +194,7 @@ Item {
         }
     }
 
-    // =========================================================
-    // VISTA 1: DETALLE DE SECTORES Y COSECHA (UC-01, UC-03)
-    // =========================================================
+   
     ColumnLayout {
         visible: root.vistaActiva === 1
         anchors.fill: parent
