@@ -3,26 +3,22 @@ import QtQuick
 QtObject {
     id: root
 
-    // --- Configuración global ---
-    property string rolUsuario: "Agricultor" // "Agricultor" | "Técnico"
+    property string rolUsuario: "Agricultor" // "Agricultor" o "Técnico"
     property bool esModoTactil: true         // true = 1024x600, false = 1920x1080
     property int vistaActiva: 0              // 0: Supervisión, 1: Sectores, 2: Alarmas, 3: Históricos, 4: Programación
     property int invernaderoSeleccionado: 0
     property int sectorSeleccionado: 0
 
-    // --- Clima exterior ---
     property real tempExterior: 16.4
     property real humExterior: 58.0
     property bool alertaVientoLluvia: false
 
-    // --- Cálculo real del DPV (kPa) a partir de Tª (°C) y HR (%) ---
     function calcularDPV(tempC, hrPct) {
         let es = 0.61078 * Math.exp((17.27 * tempC) / (tempC + 237.3))
         let ea = es * (hrPct / 100.0)
         return Number((es - ea).toFixed(2))
     }
 
-    // --- Datos de los 3 Invernaderos ---
     property var invernaderos: [
         {
             id: "INV-01", nombre: "Invernadero 1 (Norte)", cultivo: "Tomate",
@@ -44,7 +40,6 @@ QtObject {
         }
     ]
 
-    // --- Sectores por Invernadero (Entrevista Entrega 1: Sustrato, Potencial mátrico, CE, pH, Cosecha) ---
     property var sectores: [
         { inv: 0, nombre: "Sector 1A", cultivo: "Tomate", sustrato: "Fibra de coco", pMatrico: -18.5, ce: 2.4, ph: 5.9, valvula: true, produccionAcum: 14.2 },
         { inv: 0, nombre: "Sector 1B", cultivo: "Tomate Cherry", sustrato: "Perlita", pMatrico: -21.0, ce: 2.7, ph: 6.0, valvula: false, produccionAcum: 11.8 },
@@ -52,7 +47,6 @@ QtObject {
         { inv: 2, nombre: "Sector 3A", cultivo: "Pepino", sustrato: "Suelo enarenado", pMatrico: -24.0, ce: 2.2, ph: 6.1, valvula: false, produccionAcum: 16.4 }
     ]
 
-    // --- Alarmas activas ---
     property var alarmas: [
         {
             id: "AL-05", tipo: "DPV fuera de rango", gravedad: "P2", inv: "Invernadero 2",
@@ -62,21 +56,18 @@ QtObject {
         }
     ]
 
-    // --- Reglas automáticas ---
     property var reglas: [
         { id: "R-01", nombre: "Control Helada Nocturna", variable: "Tª Interior < 4.0 °C", accion: "Activar Calefacción + Cerrar Cenitales", franja: "20:00 - 07:30", activa: true },
         { id: "R-02", nombre: "Nebulización por DPV Alto", variable: "DPV > 1.5 kPa", accion: "Activar Nebulización (15s/5m)", franja: "11:00 - 17:00", activa: true },
         { id: "R-03", nombre: "Riego Fertirrigación Coco", variable: "Potencial Mátrico < -25 kPa", accion: "Abrir Válvula Sector (CE 2.4 / pH 5.9)", franja: "07:00 - 19:00", activa: true }
     ]
 
-    // --- Registro Histórico ---
     property var historico: [
         { fecha: "2026-12-15 09:12", tipo: "Alarma P2", desc: "AL-05 DPV alto detectado en INV-02", usuario: "Sistema", inv: "INV-02" },
         { fecha: "2026-12-15 08:30", tipo: "Cosecha", desc: "Registrados 3.4 kg/m² (Calidad Extra, 2% destrío)", usuario: "Agricultor", inv: "INV-01" },
         { fecha: "2026-12-14 22:15", tipo: "Control Auto", desc: "Cierre automático de ventanas cenitales", usuario: "Sistema", inv: "INV-03" }
     ]
 
-    // --- Funciones de interacción para probar UC-01 a UC-04 ---
     function simularHeladaUC02() {
         let copia = invernaderos.slice()
         copia[2].temp = 3.1
@@ -114,7 +105,6 @@ QtObject {
     }
 
     function toggleActuador(idxInv, campo) {
-        // Protección crítica: impide abrir cenitales si hay viento/lluvia
         if (campo === "cenitales" && alertaVientoLluvia) return
         let copia = invernaderos.slice()
         copia[idxInv][campo] = !copia[idxInv][campo]
