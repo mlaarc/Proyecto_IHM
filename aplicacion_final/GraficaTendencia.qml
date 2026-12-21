@@ -1,4 +1,4 @@
-// GraficaTendencia.qml — Gráfica de tendencias temporales con Canvas (UC-07 / ISA-101)
+// Gráfica temporal de temperatura, humedad, DPV y activación de actuadores
 import QtQuick
 import QtQuick.Layouts
 import "estilo"
@@ -43,7 +43,7 @@ Rectangle {
                 Layout.fillWidth: true
             }
 
-            // Leyenda visual redundante (color + símbolo)
+            // Leyenda de las series visibles
             Text { visible: mostrarTemp; text: "━ Tª (°C)"; color: "#C0392B"; font.bold: true; font.pixelSize: Estilo.fuenteMicro }
             Text { visible: mostrarHum;  text: "┄ HR (%)";  color: "#155A8A"; font.bold: true; font.pixelSize: Estilo.fuenteMicro }
             Text { visible: mostrarDPV;  text: "● DPV (kPa×20)"; color: "#C85A00"; font.bold: true; font.pixelSize: Estilo.fuenteMicro }
@@ -107,7 +107,7 @@ Rectangle {
                         ctx.fillText(arr[i].hora, xAt(i) - 16, padT + gh + 16)
                     }
 
-                    // Banda de actuadores (inferior) — usa Estilo.superficieSuave en vez de #EEF2F0
+                    // Banda inferior con el estado de cenitales y riego
                     if (rootGraf.mostrarActuadores) {
                         const bandY = padT + gh + 24
                         ctx.fillStyle = String(Estilo.superficieSuave)
@@ -141,7 +141,7 @@ Rectangle {
                         ctx.stroke()
                     }
 
-                    // Serie Humedad (%) — línea discontinua (daltonismo)
+                    // Serie de humedad relativa en trazo discontinuo para distinguirla mejor
                     if (rootGraf.mostrarHum) {
                         ctx.strokeStyle = "#155A8A"
                         ctx.lineWidth = 2.5
@@ -155,7 +155,7 @@ Rectangle {
                         ctx.setLineDash([])
                     }
 
-                    // Serie DPV (escalado x20 para compartir eje visual) + marcadores circulares
+                    // Serie DPV escalada x20 para ajustarla al mismo eje vertical
                     if (rootGraf.mostrarDPV) {
                         ctx.strokeStyle = "#C85A00"
                         ctx.lineWidth = 2
@@ -176,7 +176,7 @@ Rectangle {
                 }
             }
 
-            // Estado vacío explícito (RF-09 excepción)
+            // Aviso cuando no hay muestras en el rango elegido
             Text {
                 anchors.centerIn: parent
                 visible: rootGraf.datos.length === 0

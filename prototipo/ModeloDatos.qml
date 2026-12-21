@@ -3,6 +3,7 @@ import QtQuick
 QtObject {
     id: root
 
+    // Variables globales de estado y navegación
     property string rolUsuario: "Agricultor" // "Agricultor" o "Técnico"
     property bool esModoTactil: true         // true = 1024x600, false = 1920x1080
     property int vistaActiva: 0              // 0: Supervisión, 1: Sectores, 2: Alarmas, 3: Históricos, 4: Programación
@@ -13,12 +14,14 @@ QtObject {
     property real humExterior: 58.0
     property bool alertaVientoLluvia: false
 
+    // Cálculo del DPV (kPa) a partir de Tª y humedad relativa
     function calcularDPV(tempC, hrPct) {
         let es = 0.61078 * Math.exp((17.27 * tempC) / (tempC + 237.3))
         let ea = es * (hrPct / 100.0)
         return Number((es - ea).toFixed(2))
     }
 
+    // Datos iniciales de los tres invernaderos
     property var invernaderos: [
         {
             id: "INV-01", nombre: "Invernadero 1 (Norte)", cultivo: "Tomate",
@@ -40,6 +43,7 @@ QtObject {
         }
     ]
 
+    // Sectores por invernadero con parámetros de sustrato y riego
     property var sectores: [
         { inv: 0, nombre: "Sector 1A", cultivo: "Tomate", sustrato: "Fibra de coco", pMatrico: -18.5, ce: 2.4, ph: 5.9, valvula: true, produccionAcum: 14.2 },
         { inv: 0, nombre: "Sector 1B", cultivo: "Tomate Cherry", sustrato: "Perlita", pMatrico: -21.0, ce: 2.7, ph: 6.0, valvula: false, produccionAcum: 11.8 },
@@ -68,6 +72,7 @@ QtObject {
         { fecha: "2026-12-14 22:15", tipo: "Control Auto", desc: "Cierre automático de ventanas cenitales", usuario: "Sistema", inv: "INV-03" }
     ]
 
+    // Simulación de casos de prueba y registro en el histórico
     function simularHeladaUC02() {
         let copia = invernaderos.slice()
         copia[2].temp = 3.1
@@ -105,6 +110,7 @@ QtObject {
     }
 
     function toggleActuador(idxInv, campo) {
+        // Las cenitales quedan bloqueadas si hay viento o lluvia
         if (campo === "cenitales" && alertaVientoLluvia) return
         let copia = invernaderos.slice()
         copia[idxInv][campo] = !copia[idxInv][campo]

@@ -5,6 +5,7 @@ import QtQuick.Layouts
 Item {
     id: vistasPrin
 
+    // Botón reutilizable con la paleta de colores del proyecto
     component BotonEco: Button {
         id: control
         background: Rectangle {
@@ -27,7 +28,7 @@ Item {
         }
     }
 
-   
+    // Vista 0: panel de supervisión general de los 3 invernaderos
     ColumnLayout {
         visible: root.vistaActiva === 0
         anchors.fill: parent
@@ -194,7 +195,7 @@ Item {
         }
     }
 
-   
+    // Vista 1: detalle de sectores, fertirrigación y registro de cosecha
     ColumnLayout {
         visible: root.vistaActiva === 1
         anchors.fill: parent
@@ -245,6 +246,7 @@ Item {
                     Text { text: "pH Solución Nutritiva: " + secActual.ph; font.pixelSize: 15; font.bold: true }
                     Text { text: "Producción Acumulada Campaña: " + secActual.produccionAcum + " kg/m²"; font.pixelSize: 15; color: "#2D6A4F"; font.bold: true }
 
+                    // Apertura y cierre manual de la electroválvula del sector
                     BotonEco {
                         Layout.fillWidth: true
                         text: secActual.valvula ? "Electroválvula Riego: ABIERTA (Pulsar para cerrar)" : "Electroválvula Riego: CERRADA (Pulsar para abrir)"

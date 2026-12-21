@@ -24,6 +24,7 @@ void BaseDatos::registrarError(const QString &msg)
 
 bool BaseDatos::inicializar()
 {
+    // Guarda la base de datos SQLite en la carpeta de datos de la aplicación
     QString dirPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     if (dirPath.isEmpty())
         dirPath = QDir::currentPath();
@@ -118,6 +119,7 @@ bool BaseDatos::crearTablas()
 
 void BaseDatos::sembrarDatosInicialesSiVacio()
 {
+    // Inserta registros iniciales solo en el primer arranque con tablas vacías
     QSqlQuery q(m_db);
 
     if (q.exec(QStringLiteral("SELECT COUNT(*) FROM historico")) && q.next() && q.value(0).toInt() == 0) {
@@ -171,6 +173,7 @@ void BaseDatos::sembrarDatosInicialesSiVacio()
     }
 }
 
+// Consultas de lectura e inserción del histórico de eventos
 QVector<Dominio::RegistroHistorico> BaseDatos::cargarHistorico()
 {
     QVector<Dominio::RegistroHistorico> res;
@@ -205,6 +208,7 @@ bool BaseDatos::insertarHistorico(Dominio::RegistroHistorico &reg)
     return true;
 }
 
+// Consultas de lectura y registro de cosechas
 QVector<Dominio::RegistroCosecha> BaseDatos::cargarCosechas()
 {
     QVector<Dominio::RegistroCosecha> res;
@@ -245,6 +249,7 @@ bool BaseDatos::insertarCosecha(Dominio::RegistroCosecha &c)
     return true;
 }
 
+// Operaciones CRUD sobre la tabla de reglas automáticas
 QVector<Dominio::Regla> BaseDatos::cargarReglas()
 {
     QVector<Dominio::Regla> res;
@@ -329,6 +334,7 @@ bool BaseDatos::eliminarRegla(int id)
     return true;
 }
 
+// Lectura y guardado de consignas por cultivo
 QVector<Dominio::ConsignaCultivo> BaseDatos::cargarConsignas()
 {
     QVector<Dominio::ConsignaCultivo> res;

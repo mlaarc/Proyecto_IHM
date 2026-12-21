@@ -10,6 +10,7 @@ Window {
     title: "Proyecto IHM - Supervisión de Invernaderos Automatizados (Prototipo Entrega 4)"
     color: "#F3F6F4"
 
+    // Estado global de sesión, navegación y clima exterior
     property bool sesionIniciada: false
     property string rolUsuario: "Técnico"
     property bool esModoTactil: true
@@ -21,6 +22,7 @@ Window {
     property real humExterior: 58.0
     property bool alertaVientoLluvia: false
 
+    // Cálculo del DPV (kPa) a partir de la temperatura y la humedad relativa
     function calcularDPV(tempC, hrPct) {
         let es = 0.61078 * Math.exp((17.27 * tempC) / (tempC + 237.3))
         let ea = es * (hrPct / 100.0)
@@ -56,6 +58,7 @@ Window {
         { fecha: "2026-12-14 22:15", tipo: "Control Auto", desc: "Cierre automático de ventanas cenitales", usuario: "Sistema", inv: "INV-03" }
     ]
 
+    // Simulación de escenarios de fallo para probar las alertas
     function simularHeladaUC02() {
         let copia = invernaderos.slice()
         copia[2].temp = 3.1
@@ -83,6 +86,7 @@ Window {
     }
 
     function toggleActuador(idxInv, campo) {
+        // Las cenitales no pueden abrirse mientras haya temporal
         if (campo === "cenitales" && alertaVientoLluvia) return
         let copia = invernaderos.slice()
         copia[idxInv][campo] = !copia[idxInv][campo]
@@ -130,6 +134,7 @@ Window {
         historico = copia
     }
 
+        // Interfaz principal bloqueada hasta completar el inicio de sesión
         ColumnLayout {
             anchors.fill: parent
             spacing: 0
@@ -155,7 +160,7 @@ Window {
             }
         }
 
-        // --- PANTALLA DE LOGIN MODAL POR DELANTE ---
+        // Pantalla modal de inicio de sesión
         ViewContrasenya {
             width: root.width
             height: root.height

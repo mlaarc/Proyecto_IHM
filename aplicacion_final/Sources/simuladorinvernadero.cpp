@@ -115,7 +115,7 @@ void SimuladorInvernadero::enviarOrdenActuador(int invIndex, const QString &actu
 
     auto &inv = m_invernaderos[invIndex];
 
-    // Protecciones críticas (Entrega 3 §4.2): prevalecen sobre el modo manual
+    // Las protecciones críticas de viento/lluvia y fallo de bomba prevalecen sobre el modo manual
     if (actuador == QStringLiteral("cenitales") && encender && (m_vientoCritico || m_lluviaDetectada)) {
         emit ordenActuadorConfirmada(invIndex, actuador, false, false,
                                      QStringLiteral("Bloqueado por protección crítica (viento/lluvia AL-04)."));
@@ -138,7 +138,7 @@ void SimuladorInvernadero::enviarOrdenActuador(int invIndex, const QString &actu
 
     emit invernaderoActualizado(invIndex);
 
-    // Simular latencia real de respuesta del actuador (600 ms) para mostrar orden enviada vs. confirmada
+    // Retardo simulado de 600 ms para reflejar la confirmación asíncrona del actuador
     QTimer::singleShot(600, this, [this, invIndex, actuador, encender]() {
         if (invIndex < 0 || invIndex >= m_invernaderos.size())
             return;
@@ -386,7 +386,7 @@ void SimuladorInvernadero::restablecerTodoNormal()
 void SimuladorInvernadero::onTickSimulacion()
 {
     m_tickCount++;
-    // Pequeña variación realista para confirmar que la telemetría está viva (RF-01 < 2 s)
+    // Oscilación pequeña cada 2 s para simular lectura continua de sensores
     const double delta = (m_tickCount % 2 == 0) ? 0.1 : -0.1;
     for (int i = 0; i < m_invernaderos.size(); ++i) {
         auto &inv = m_invernaderos[i];

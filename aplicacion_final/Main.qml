@@ -1,4 +1,4 @@
-// Main.qml — ApplicationWindow solo para ejecución (patrón S7 / P6 / P9).
+// Ventana principal de la aplicación
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -24,7 +24,7 @@ ApplicationWindow {
         value: simulador.esHorarioNocturno
     }
 
-    // --- MenuBar de escritorio (patrón S7) ---
+    // Menú superior visible solo en modo escritorio tras iniciar sesión
     menuBar: MenuBar {
         visible: controlAcceso.sesionIniciada && !appCtrl.esModoTactil
         Menu {
@@ -73,7 +73,7 @@ ApplicationWindow {
         }
     }
 
-    // --- Contenido principal (6 contenedores del Diagrama de Contenidos) ---
+    // Contenedor principal de barra superior y vistas
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
@@ -83,7 +83,7 @@ ApplicationWindow {
             Layout.fillWidth: true
         }
 
-        // Área de vistas (carga/visibilidad sincronizada con appCtrl.vistaActiva)
+        // Vistas principales conmutadas según vistaActiva
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -109,7 +109,7 @@ ApplicationWindow {
                 visible: appCtrl.vistaActiva === 4
             }
 
-            // Notificación toast flotante (realimentación inmediata - Norman)
+            // Aviso flotante temporal para confirmar acciones o errores
             Rectangle {
                 id: toast
                 visible: appCtrl.toastMensaje !== ""
@@ -138,7 +138,7 @@ ApplicationWindow {
         }
     }
 
-    // --- Diálogo Acerca de (S7) con información útil de uso y arquitectura ---
+    // Diálogo informativo de ayuda y arquitectura
     Dialog {
         id: dlgAcercaDe
         modal: true
@@ -190,7 +190,7 @@ ApplicationWindow {
         }
     }
 
-    // --- Pantalla de Login modal (C++ ControlAcceso) ---
+    // Overlay de acceso que bloquea la aplicación hasta validar usuario
     ViewLogin {
         anchors.fill: parent
         z: 999

@@ -4,34 +4,33 @@ import QtQuick
 QtObject {
     id: estilo
 
-    // Se enlaza automáticamente desde Main.qml con simulador.esHorarioNocturno
+    // Sincronizado desde Main.qml según el modo horario del simulador
     property bool oscuro: false
 
-    // --- Fondos y superficies ---
+    // Fondos y superficies
     readonly property color fondo:           oscuro ? "#0F172A" : "#F0F4F1"
     readonly property color superficie:      oscuro ? "#1E293B" : "#FFFFFF"
     readonly property color superficieSuave: oscuro ? "#162032" : "#F7FAF8"
     readonly property color borde:           oscuro ? "#334155" : "#CFDAD3"
     readonly property color bordeFuerte:     oscuro ? "#475569" : "#9BB0A3"
 
-    // --- Textos ---
+    // Colores de texto
     readonly property color texto:           oscuro ? "#F1F5F9" : "#1A2421"
     readonly property color textoSecundario: oscuro ? "#CBD5E1" : "#4A5D54"
     readonly property color textoMuted:      oscuro ? "#94A3B8" : "#6E8278"
 
-    // --- Paleta principal ---
-    // barraFondo mantiene la barra superior siempre oscura y elegante
+    // Paleta principal (la barra superior se mantiene oscura en ambos modos)
     readonly property color barraFondo:      oscuro ? "#0B2219" : "#1B4332"
     readonly property color barraInfoBg:     oscuro ? "#132E24" : "#24543F"
 
-    // En Modo Día son los colores originales; en Modo Noche se aclaran solo los textos/acentos
+    // Tonos aclarados en modo noche para mantener el contraste
     readonly property color primarioOscuro:  oscuro ? "#86EFAC" : "#1B4332"
     readonly property color primario:        oscuro ? "#22C55E" : "#2D6A4F"
     readonly property color primarioHover:   oscuro ? "#4ADE80" : "#40916C"
     readonly property color primarioClaro:   oscuro ? "#BBF7D0" : "#D8F3DC"
     readonly property color primarioSuaveBg: oscuro ? "#123026" : "#E9F5EE"
 
-    // --- Estados / Alarmas ISA-18.2 (originales en día, adaptados en noche) ---
+    // Colores por prioridad de alarma (P1 crítica, P2 aviso, P3 informativa)
     readonly property color p1Color:         oscuro ? "#FCA5A5" : "#C62828"
     readonly property color p1Fondo:         oscuro ? "#451A1A" : "#FDECEC"
 
@@ -47,7 +46,7 @@ QtObject {
     readonly property color infoColor:       oscuro ? "#7DD3FC" : "#0369A1"
     readonly property color infoFondo:       oscuro ? "#132B3D" : "#E0F2FE"
 
-    // --- Tipografía ---
+    // Tamaños de fuente
     readonly property int fuenteTitulo:    20
     readonly property int fuenteSubtitulo: 16
     readonly property int fuenteKPI:       20
@@ -55,13 +54,13 @@ QtObject {
     readonly property int fuenteSmall:     13
     readonly property int fuenteMicro:     12
 
-    // --- Radios y dimensiones ---
+    // Radios y altura mínima táctil
     readonly property int radioPequeno: 6
     readonly property int radioMedio:   10
     readonly property int radioGrande:  14
     readonly property int alturaBoton:  44
 
-    // --- Helpers de gravedad ---
+    // Funciones auxiliares para color e icono según la gravedad
     function colorPorGravedad(grav) {
         if (grav === "P1") return p1Color
         if (grav === "P2") return p2Color

@@ -1,4 +1,4 @@
-// ViewSupervision.qml — Contenedor 2 del Diagrama de Contenidos (UC-01 / UC-02).
+// Vista de supervisión general de los tres invernaderos
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -16,7 +16,7 @@ Item {
         anchors.margins: 10
         spacing: 8
 
-        // Cabecera compacta + acceso a panel de inyección de fallos para demostración
+        // Cabecera y acceso al panel de simulación de fallos
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
@@ -30,7 +30,7 @@ Item {
                 Layout.fillWidth: true
             }
 
-            // Indicador de Modo Día / Noche (RF-10)
+            // Conmutador manual de modo día y noche
             Rectangle {
                 radius: 6
                 color: simulador.esHorarioNocturno ? "#1E293B" : Estilo.infoFondo
@@ -64,7 +64,7 @@ Item {
             }
         }
 
-        // Panel desplegable de inyección de fallos (Entrega 5 - Demo AL-01 a AL-07)
+        // Barra desplegable para provocar fallos de prueba (AL-01 a AL-07)
         Rectangle {
             visible: viewSup.mostrarSimulador
             Layout.fillWidth: true
@@ -92,7 +92,7 @@ Item {
             }
         }
 
-        // Tarjetas de los 3 invernaderos (sin scroll en 1024x600)
+        // Tarjetas de los tres invernaderos
         ScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -138,14 +138,14 @@ Item {
         }
     }
 
-    // Confirmación en dos pasos para actuadores críticos (H5 Nielsen / E4)
+    // Diálogo de confirmación para actuadores críticos
     DialogoConfirmacion {
         id: dlgConfirmAct
         textoConfirmar: "Sí, ejecutar orden"
         onConfirmado: appCtrl.toggleActuador(viewSup.pendInvIdx, viewSup.pendActuador)
     }
 
-    // Rearme seguro de bomba AL-02 tras comprobación física
+    // Diálogo de rearme tras fallo de bomba (AL-02)
     DialogoAlarmaBomba {
         id: dlgRearme
         onRearmeConfirmado: function(invIdx, depOk, filOk) {

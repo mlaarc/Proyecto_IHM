@@ -1,4 +1,4 @@
-// MapaSectores.qml — Mapa visual de división de cultivos por invernadero y sector (RF-02)
+// Mapa visual de sectores agrupados por invernadero
 import QtQuick
 import QtQuick.Layouts
 import "estilo"
@@ -34,7 +34,7 @@ Rectangle {
             }
         }
 
-        // 3 columnas = 3 invernaderos
+        // Columna por cada invernadero
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true

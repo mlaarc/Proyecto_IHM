@@ -1,4 +1,4 @@
-// BotonAccion.qml — Botón reutilizable con soporte para Modo Día / Noche y variantes semánticas.
+// Botón reutilizable con soporte para variantes de color y modo día/noche
 import QtQuick
 import QtQuick.Controls.Basic
 import "estilo"

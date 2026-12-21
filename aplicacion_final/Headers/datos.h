@@ -16,7 +16,7 @@ struct Invernadero {
     double  radiacion    = 500.0;
     double  dpv          = 1.0;
 
-    // Estado de la configuración del hibernadero
+    // Estado actual de los actuadores
     bool cenitales       = false;
     bool calefaccion     = false;
     bool bombaRiego      = true;
@@ -25,7 +25,7 @@ struct Invernadero {
     bool recirculadores  = false;
     bool cooling         = false;
 
-    // Estado de órdenes pendientes (separación orden enviada vs. estado confirmado - Norman / E5)
+    // Órdenes enviadas pendientes de confirmación física
     bool cenitalesPendiente    = false;
     bool calefaccionPendiente  = false;
     bool bombaPendiente        = false;

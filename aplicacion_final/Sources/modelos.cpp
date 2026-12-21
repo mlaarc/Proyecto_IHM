@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-// ==================== InvernaderoModel ====================
+// Modelo de invernaderos
 InvernaderoModel::InvernaderoModel(QObject *parent) : QAbstractListModel(parent) {}
 
 int InvernaderoModel::rowCount(const QModelIndex &parent) const
@@ -117,7 +117,7 @@ QVariantMap InvernaderoModel::obtener(int idx) const
     };
 }
 
-// ==================== SectorModel ====================
+// Modelo de sectores de cultivo
 SectorModel::SectorModel(QObject *parent) : QAbstractListModel(parent) {}
 
 int SectorModel::rowCount(const QModelIndex &parent) const
@@ -217,7 +217,7 @@ QVariantMap SectorModel::obtener(int idx) const
     };
 }
 
-// ==================== AlarmaModel ====================
+// Modelo de alarmas activas
 AlarmaModel::AlarmaModel(QObject *parent) : QAbstractListModel(parent) {}
 
 int AlarmaModel::rowCount(const QModelIndex &parent) const
@@ -312,7 +312,7 @@ void AlarmaModel::agregarOActualizar(const Dominio::Alarma &al)
         }
     }
 
-    // Insertar ordenado por prioridad (ISA-18.2: P1 siempre arriba)
+    // Inserta manteniendo las alarmas ordenadas por gravedad (P1 primero)
     beginResetModel();
     m_items.prepend(al);
     std::stable_sort(m_items.begin(), m_items.end(), [this](const Dominio::Alarma &a, const Dominio::Alarma &b) {
@@ -328,7 +328,7 @@ bool AlarmaModel::reconocer(int row, Dominio::Alarma *outAlarma)
         return false;
     if (m_items[row].estado == QStringLiteral("Reconocida"))
         return false;
-    // R6: Reconocer NO elimina la alarma mientras persista la anomalía
+    // Reconocer la alarma silencia el aviso pero la mantiene activa hasta que desaparece la causa
     m_items[row].estado = QStringLiteral("Reconocida");
     if (outAlarma)
         *outAlarma = m_items[row];
@@ -372,7 +372,7 @@ QVariantMap AlarmaModel::primeraCritica() const
     return {};
 }
 
-// ==================== ReglaModel ====================
+// Modelo de reglas automáticas
 ReglaModel::ReglaModel(QObject *parent) : QAbstractListModel(parent) {}
 
 int ReglaModel::rowCount(const QModelIndex &parent) const
@@ -476,7 +476,7 @@ QVariantMap ReglaModel::obtener(int row) const
     };
 }
 
-// ==================== CosechaModel ====================
+// Modelo de registros de cosecha
 CosechaModel::CosechaModel(QObject *parent) : QAbstractListModel(parent) {}
 
 int CosechaModel::rowCount(const QModelIndex &parent) const
@@ -532,7 +532,7 @@ void CosechaModel::agregarAlInicio(const Dominio::RegistroCosecha &c)
     endInsertRows();
 }
 
-// ==================== HistoricoTableModel (S6) ====================
+// Modelo tabular del histórico de eventos
 HistoricoTableModel::HistoricoTableModel(QObject *parent) : QAbstractTableModel(parent) {}
 
 int HistoricoTableModel::rowCount(const QModelIndex &parent) const

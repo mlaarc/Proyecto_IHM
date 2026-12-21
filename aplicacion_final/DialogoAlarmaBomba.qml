@@ -1,4 +1,4 @@
-// DialogoAlarmaBomba.qml — Rearme seguro de AL-02 tras revisión física (Entrega 3 §4.2)
+// Diálogo de rearme seguro para la bomba de riego tras fallo AL-02
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -15,6 +15,7 @@ Dialog {
     property int invIndex: 0
     signal rearmeConfirmado(int invIdx, bool depositoOk, bool filtrosOk)
 
+    // Reinicia las casillas cada vez que se abre el diálogo
     onOpened: {
         cbDeposito.checked = false
         cbFiltros.checked = false
@@ -138,6 +139,7 @@ Dialog {
                 variante: "secundario"
                 onClicked: dlg.reject()
             }
+            // Solo permite rearmar si ambas comprobaciones están marcadas
             BotonAccion {
                 text: "Confirmar Rearme"
                 variante: "peligro"

@@ -1,4 +1,4 @@
-// ViewHistoricos.qml — Contenedor 5 del Diagrama de Contenidos (RF-07 / RF-09 / S6 TableView).
+// Vista de gráficas de tendencia y tabla histórica filtrable
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -50,7 +50,7 @@ Item {
             }
         }
 
-        // Controles de filtro para gráfica de tendencias (RF-09)
+        // Selectores de invernadero, rango y series visibles
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
@@ -143,7 +143,7 @@ Item {
             }
         }
 
-        // Gráfica de tendencias en Canvas (RF-09)
+        // Gráfica temporal de variables climáticas y actuadores
         GraficaTendencia {
             Layout.fillWidth: true
             Layout.preferredHeight: appCtrl.esModoTactil ? 190 : 320
@@ -154,7 +154,7 @@ Item {
             mostrarActuadores: chkAct.checked
         }
 
-        // Barra de búsqueda en tiempo real + contador (patrón QSortFilterProxyModel S6)
+        // Filtro de búsqueda sobre la tabla histórica y contador de filas
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
@@ -176,7 +176,7 @@ Item {
             }
         }
 
-        // Cabecera ordenable + TableView (patrón exacto Sesión 6)
+        // Tabla histórica con cabecera ordenable
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true

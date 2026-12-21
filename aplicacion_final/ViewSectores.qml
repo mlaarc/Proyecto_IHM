@@ -1,4 +1,4 @@
-// ViewSectores.qml — Contenedor 3 del Diagrama de Contenidos (RF-02 / RF-11 / S8 StateGroup).
+// Vista de detalle de sectores, fertirrigación y registro de cosecha
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -25,7 +25,7 @@ Item {
         }
     }
 
-    // Validación en doble capa (S8: client-side + Q_INVOKABLE C++)
+    // Validación en QML apoyada en el método validarCosecha de C++
     function validarFormCosecha() {
         var err = appCtrl.validarCosecha(inputKg.text, inputDestrio.text, inputFecha.text)
         if (inputKg.text.trim() === "" && inputDestrio.text.trim() === "") {
@@ -40,7 +40,7 @@ Item {
         }
     }
 
-    // Gestión declarativa del estado del formulario (patrón StateGroup S8)
+    // Estados del formulario de cosecha para habilitar el guardado y mostrar el aviso temporal
     StateGroup {
         id: estadoCosecha
         state: "vacio"
@@ -110,7 +110,7 @@ Item {
                 }
             }
 
-            // Mapa visual de cultivos por invernadero y sector (RF-02)
+            // Mapa superior de sectores por invernadero
             MapaSectores {
                 Layout.fillWidth: true
                 Layout.minimumHeight: appCtrl.esModoTactil ? 136 : 152
@@ -126,7 +126,7 @@ Item {
                 Layout.fillHeight: true
                 spacing: 12
 
-                // --- Tarjeta Izquierda: Sustrato, fertirrigación y válvula ---
+                // Tarjeta izquierda: parámetros de sustrato, fertirrigación y válvula
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -273,7 +273,7 @@ Item {
                     }
                 }
 
-                // --- Tarjeta Derecha: Formulario de cosecha (RF-11, doble validación + StateGroup) ---
+                // Tarjeta derecha: formulario de registro de cosecha
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true

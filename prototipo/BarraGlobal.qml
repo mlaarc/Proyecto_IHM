@@ -7,6 +7,7 @@ Rectangle {
     height: hayCritica ? 104 : 64
     color: "#1B4332"
 
+    // Estilo común para los botones de la barra superior
     component BotonNav: Button {
         id: control
         background: Rectangle {
@@ -27,6 +28,7 @@ Rectangle {
         }
     }
 
+    // Comprueba si hay alguna alarma P1 activa para mostrar el banner superior
     property bool hayCritica: {
         for (let i = 0; i < root.alarmas.length; i++) {
             if (root.alarmas[i].gravedad === "P1") return true
@@ -45,6 +47,7 @@ Rectangle {
             Layout.rightMargin: 12
             spacing: 8
 
+            // Pestañas de navegación principal
             Repeater {
                 model: [
                     "1. Supervisión",
@@ -64,6 +67,7 @@ Rectangle {
 
             Item { Layout.fillWidth: true }
 
+            // Indicador de clima exterior
             Rectangle {
                 color: "#122E22"
                 border.color: "#40916C"
@@ -80,6 +84,7 @@ Rectangle {
                 }
             }
 
+            // Cambio entre resolución de caseta táctil y oficina
             BotonNav {
                 text: root.esModoTactil ? "Caseta 1024x600" : "Oficina 1920x1080"
                 font.pixelSize: 12
@@ -89,6 +94,7 @@ Rectangle {
             }
         }
 
+        // Banner rojo visible cuando existe una alarma crítica P1
         Rectangle {
             visible: hayCritica
             Layout.fillWidth: true

@@ -1,4 +1,4 @@
-// ViewAlarmas.qml — Contenedor 4 del Diagrama de Contenidos (ISA-18.2 / E1–E7 / R6).
+// Centro de gestión de alarmas activas y acceso rápido a control manual
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -55,7 +55,7 @@ Item {
             }
         }
 
-        // Lista priorizada de alarmas (ISA-18.2)
+        // Listado de alarmas ordenado por prioridad
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -97,7 +97,7 @@ Item {
                         anchors.margins: 12
                         spacing: 12
 
-                        // Insignia redundante de gravedad (color + forma + texto)
+                        // Indicador lateral con icono, código de gravedad y etiqueta
                         Rectangle {
                             Layout.preferredWidth: 76
                             Layout.fillHeight: true
@@ -132,7 +132,7 @@ Item {
                             }
                         }
 
-                        // Causa, consecuencia y acción recomendada (ISA-18.2 / H9 Nielsen)
+                        // Detalle de causa, riesgo y acción recomendada
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 2
@@ -199,7 +199,7 @@ Item {
                             }
                         }
 
-                        // Acciones directas
+                        // Botones de reconocimiento y salto a control manual o rearme
                         ColumnLayout {
                             spacing: 6
                             Layout.preferredWidth: 168
@@ -230,7 +230,7 @@ Item {
                 }
             }
 
-            // Estado vacío
+            // Mensaje cuando no hay alarmas activas
             Rectangle {
                 visible: alarmaModel.totalActivas === 0
                 anchors.centerIn: parent

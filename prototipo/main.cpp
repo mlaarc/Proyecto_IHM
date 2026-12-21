@@ -10,6 +10,7 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
     const QUrl url(QStringLiteral("qrc:/main.qml"));
+    // Cierra la aplicación si no se puede cargar la ventana principal
     QObject::connect(
         &engine,
         &QQmlApplicationEngine::objectCreated,

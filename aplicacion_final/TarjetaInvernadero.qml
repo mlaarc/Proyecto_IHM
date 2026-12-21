@@ -1,4 +1,4 @@
-// TarjetaInvernadero.qml — Tarjeta de supervisión general por invernadero (UC-01 / ISA-101 / Gestalt)
+// Tarjeta individual de supervisión y control manual por invernadero
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -72,7 +72,7 @@ Rectangle {
     signal solicitarRearmeBomba(int idx)
 
     property bool hayAlarmaInv: card.temp < 4.0 || card.averiaCalefaccion || card.averiaBomba || card.sensorSinDatos
-    // No marcar aviso de DPV bajo si ya hay helada (temp < 4.0 °C)
+    // Evita mostrar aviso de DPV bajo cuando ya existe alarma de helada
     property bool dpvFueraRango: !card.sensorSinDatos && (card.dpv > 1.5 || (card.dpv < 0.4 && card.temp >= 4.0))
     property bool hayAdvInv: card.dpvFueraRango || card.averiaActuador
 
@@ -81,7 +81,7 @@ Rectangle {
     border.color: hayAlarmaInv ? Estilo.p1Color : (hayAdvInv ? Estilo.p2Color : Estilo.borde)
     border.width: hayAlarmaInv ? 3 : (hayAdvInv ? 2 : 1)
 
-    // Componente interno para KPI con código redundante (color + icono + texto)
+    // Cuadro reutilizable para cada variable medida
     component TileSensor: Rectangle {
         property string etiqueta: ""
         property string valor: ""
@@ -133,7 +133,7 @@ Rectangle {
         }
     }
 
-    // Botón de actuador con separación orden enviada vs. estado confirmado (Norman / E5)
+    // Botón de actuador que distingue orden enviada de estado confirmado
     component BotonActuador: Rectangle {
         property string nombre: ""
         property bool activo: false
@@ -217,7 +217,7 @@ Rectangle {
         anchors.margins: 10
         spacing: 8
 
-        // --- Cabecera (Región común) ---
+        // Cabecera de la tarjeta
         RowLayout {
             Layout.fillWidth: true
             spacing: 6
@@ -240,7 +240,7 @@ Rectangle {
                 }
             }
 
-            // Etiqueta de estado global del invernadero (color + símbolo + texto)
+            // Insignia de estado global del invernadero
             Rectangle {
                 radius: 12
                 implicitHeight: 26
@@ -259,7 +259,7 @@ Rectangle {
             }
         }
 
-        // --- Grupo 1: Sensores ambientales (Proximidad Gestalt) ---
+        // Sensores ambientales principales
         GridLayout {
             columns: 2
             Layout.fillWidth: true
@@ -302,7 +302,7 @@ Rectangle {
             }
         }
 
-        // --- Separador visual y Switch Modo Auto/Manual ---
+        // Separador y conmutador de modo automático o manual
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 1
@@ -354,7 +354,7 @@ Rectangle {
             }
         }
 
-        // --- Grupo 2: Actuadores con estado confirmado ---
+        // Rejilla de actuadores del invernadero
         GridLayout {
             columns: 2
             Layout.fillWidth: true
@@ -434,7 +434,7 @@ Rectangle {
             onClicked: card.solicitarRearmeBomba(card.invIndex)
         }
 
-        // Navegación directa a sectores de este invernadero (Mapping)
+        // Acceso directo a los sectores de este invernadero
         BotonAccion {
             Layout.fillWidth: true
             variante: "secundario"

@@ -19,7 +19,7 @@ int main(int argc, char *argv[])
     app.setOrganizationName(QStringLiteral("UPV_IHM"));
     app.setApplicationName(QStringLiteral("SupervisionInvernaderos"));
 
-    // Forzar esquema claro para coherencia ISA-101 aunque el SO esté en modo oscuro
+    // Fuerza paleta clara por defecto al arrancar aunque el sistema use tema oscuro
     app.styleHints()->setColorScheme(Qt::ColorScheme::Light);
     QPalette paletaClara;
     paletaClara.setColor(QPalette::Window,          QColor("#EEF2F0"));
@@ -36,16 +36,16 @@ int main(int argc, char *argv[])
     paletaClara.setColor(QPalette::Dark,            QColor("#5C6F66"));
     app.setPalette(paletaClara);
 
-    // Tema base limpio para que el Singleton Estilo.qml tenga control total (S8)
+    // Usa el estilo Basic para evitar variaciones nativas sobre el tema propio
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
-    // Capas del backend C++
+    // Instancias principales del backend
     SimuladorInvernadero simulador;
     BaseDatos            baseDatos;
     baseDatos.inicializar();
     ControlAcceso        controlAcceso;
 
-    // Modelos Qt (S5/S6)
+    // Modelos expuestos a las vistas QML
     InvernaderoModel     invModel;
     SectorModel          secModel;
     AlarmaModel          alModel;
@@ -53,7 +53,7 @@ int main(int argc, char *argv[])
     CosechaModel         cosModel;
     HistoricoTableModel  histModel;
 
-    // Proxy de filtrado y ordenación en tiempo real para Histórico (patrón S6)
+    // Proxy para filtrar y ordenar el histórico desde QML
     QSortFilterProxyModel histProxy;
     histProxy.setSourceModel(&histModel);
     histProxy.setFilterCaseSensitivity(Qt::CaseInsensitive);
@@ -65,10 +65,10 @@ int main(int argc, char *argv[])
     controlador.inicializar();
 
     QQmlApplicationEngine engine;
-    // Registrar path de importación para el Singleton estilo/Estilo.qml (S8 / P9)
+    // Permite importar el singleton estilo/Estilo.qml desde los recursos
     engine.addImportPath(QStringLiteral("qrc:/"));
 
-    // Exponer lógica y modelos a QML (patrón setContextProperty de prácticas)
+    // Expone el controlador y los modelos al contexto raíz de QML
     auto *ctx = engine.rootContext();
     ctx->setContextProperty(QStringLiteral("simulador"),      &simulador);
     ctx->setContextProperty(QStringLiteral("baseDatos"),      &baseDatos);

@@ -14,9 +14,7 @@ bool ControlAcceso::iniciarSesion(const QString &usuario, const QString &passwor
         return false;
     }
 
-    // Dos perfiles diferenciados (RF-05):
-    // - Agricultor: caseta de riego, operación táctil rápida (no edita consignas avanzadas)
-    // - Técnico: oficina, análisis de tendencias, históricos y programación
+    // Perfiles válidos: Agricultor (operación en caseta) y Técnico (acceso completo)
     if (u == QStringLiteral("agricultor") && password == QStringLiteral("campo2026")) {
         m_sesionIniciada = true;
         m_usuarioActual  = QStringLiteral("Agricultor");

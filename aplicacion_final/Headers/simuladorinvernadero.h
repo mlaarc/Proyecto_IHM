@@ -8,9 +8,7 @@
 #include <QVariantMap>
 #include "datos.h"
 
-// Simulador desacoplado de los 3 invernaderos (RNF-04).
-// Expone exclusivamente Q_PROPERTY, signals y slots públicos para poder
-// sustituirlo sin cambios por el simulador oficial del profesor.
+// Simulador de los tres invernaderos desacoplado mediante propiedades, señales y slots
 class SimuladorInvernadero : public QObject
 {
     Q_OBJECT

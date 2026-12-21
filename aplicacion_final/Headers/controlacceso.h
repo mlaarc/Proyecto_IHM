@@ -3,7 +3,7 @@
 #include <QObject>
 #include <QString>
 
-// Autenticación y gestión de roles (P9).
+// Gestión de autenticación y permisos por rol
 class ControlAcceso : public QObject
 {
     Q_OBJECT

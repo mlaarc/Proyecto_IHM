@@ -5,9 +5,7 @@
 #include <QVector>
 #include "datos.h"
 
-// =========================================================
-// MODELO 1: Invernaderos (QAbstractListModel - patrón S5/P6)
-// =========================================================
+// Modelo de lista para los invernaderos
 class InvernaderoModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -55,9 +53,7 @@ private:
     QVector<Dominio::Invernadero> m_items;
 };
 
-// =========================================================
-// MODELO 2: Sectores de cultivo
-// =========================================================
+// Modelo de lista para los sectores de cultivo
 class SectorModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -93,9 +89,7 @@ private:
     QVector<Dominio::Sector> m_items;
 };
 
-// =========================================================
-// MODELO 3: Alarmas activas (ISA-18.2: P1/P2/P3)
-// =========================================================
+// Modelo de alarmas activas ordenadas por prioridad (P1, P2, P3)
 class AlarmaModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -145,9 +139,7 @@ private:
     QVector<Dominio::Alarma> m_items;
 };
 
-// =========================================================
-// MODELO 4: Reglas automáticas
-// =========================================================
+// Modelo de reglas automáticas de riego y clima
 class ReglaModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -184,9 +176,7 @@ private:
     QVector<Dominio::Regla> m_items;
 };
 
-// =========================================================
-// MODELO 5: Registros de cosecha
-// =========================================================
+// Modelo de registros de cosecha
 class CosechaModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -215,10 +205,7 @@ private:
     QVector<Dominio::RegistroCosecha> m_items;
 };
 
-// =========================================================
-// MODELO 6: Histórico tabular (QAbstractTableModel - patrón S6)
-// Se expone a QML envuelto en QSortFilterProxyModel para filtrar y ordenar.
-// =========================================================
+// Modelo tabular del histórico de eventos (filtrado en QML mediante QSortFilterProxyModel)
 class HistoricoTableModel : public QAbstractTableModel
 {
     Q_OBJECT

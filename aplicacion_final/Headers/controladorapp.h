@@ -11,7 +11,7 @@
 #include "controlacceso.h"
 #include "modelos.h"
 
-// Controlador central de la aplicación (patrón lógica C++ separada de vistas QML).
+// Controlador principal que conecta el backend C++ con las vistas QML
 class ControladorApp : public QObject
 {
     Q_OBJECT

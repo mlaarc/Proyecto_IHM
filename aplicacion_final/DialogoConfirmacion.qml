@@ -1,4 +1,4 @@
-// DialogoConfirmacion.qml — Confirmación en dos pasos para acciones críticas (Norman / H5 Nielsen / E4)
+// Diálogo modal de confirmación para acciones sobre equipos críticos
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -32,7 +32,7 @@ Dialog {
         color: dlg.esPeligroso ? Estilo.p1Fondo : Estilo.primarioSuaveBg
         radius: Estilo.radioGrande
 
-        // Cubrir redondeo inferior
+        // Relleno inferior para alinear el borde recto de la cabecera
         Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right

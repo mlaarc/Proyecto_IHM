@@ -1,4 +1,4 @@
-// ViewLogin.qml — Autenticación de usuarios (lógica estrictamente en C++ ControlAcceso).
+// Pantalla modal de inicio de sesión validada contra ControlAcceso
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -27,7 +27,7 @@ Item {
             anchors.margins: 28
             spacing: 14
 
-            // Cabecera con alto contraste en Modo Día y Modo Noche
+            // Cabecera del formulario
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
                 implicitWidth: 280
@@ -86,7 +86,7 @@ Item {
                 }
             }
 
-            // Error semántico devuelto por C++
+            // Mensaje de error de autenticación
             Text {
                 visible: controlAcceso.mensajeError !== ""
                 text: "▲ " + controlAcceso.mensajeError

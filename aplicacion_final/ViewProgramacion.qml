@@ -1,5 +1,4 @@
-// ViewProgramacion.qml — Contenedor 5 del Diagrama de Contenidos (RF-05 / RF-06 / RF-10).
-// Incluye Reglas Automáticas (CRUD completo) y Consignas Día/Noche por cultivo agrupadas según Gestalt.
+// Vista de programación de reglas automáticas y consignas día/noche por cultivo
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -82,7 +81,7 @@ Item {
         anchors.margins: 12
         spacing: 12
 
-        // --- Cabecera y selector de pestaña ---
+        // Cabecera y selector de subpestaña
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
@@ -152,9 +151,7 @@ Item {
             }
         }
 
-        // ============================================================
-        // PESTAÑA 0: REGLAS AUTOMÁTICAS
-        // ============================================================
+        // Pestaña 0: listado y gestión de reglas automáticas
         Rectangle {
             visible: viewProg.pestanaActiva === 0
             Layout.fillWidth: true
@@ -270,9 +267,7 @@ Item {
             }
         }
 
-        // ============================================================
-        // PESTAÑA 1: CONSIGNAS DÍA/NOCHE (REORGANIZADO SEGÚN GESTALT)
-        // ============================================================
+        // Pestaña 1: consignas agronómicas diurnas y nocturnas por cultivo
         ColumnLayout {
             visible: viewProg.pestanaActiva === 1
             Layout.fillWidth: true
@@ -515,7 +510,7 @@ Item {
         }
     }
 
-    // --- Diálogo para crear o editar regla automática ---
+    // Diálogo modal para crear o editar una regla automática
     Dialog {
         id: dlgRegla
         modal: true

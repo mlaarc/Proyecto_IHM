@@ -6,14 +6,14 @@ Item {
     id: loginOverlay
     anchors.fill: parent
 
-    // Señal limpia hacia Main.qml cuando el login es correcto
+    // Se emite cuando las credenciales son válidas
     signal loginCorrecto()
 
-    // Credenciales solicitadas (pre-rellenadas para agilizar pruebas; puedes borrarlas si quieres)
+    // Credenciales por defecto para pruebas del prototipo
     property string usuarioValido: "marc"
     property string passwordValida: "contraseña"
 
-    // Fondo oscuro que bloquea toda interacción con lo de detrás
+    // Fondo semitransparente que bloquea la interacción con el panel trasero
     Rectangle {
         anchors.fill: parent
         color: "#B31B4332"
@@ -21,11 +21,11 @@ Item {
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
-            // Absorbe todos los clics y eventos de ratón hacia atrás
+            // Evita que los clics pasen a las vistas situadas detrás
         }
     }
 
-    // Tarjeta central más grande y proporcionada
+    // Tarjeta central del formulario de acceso
     Rectangle {
         id: tarjetaLogin
         width: 460
@@ -41,7 +41,7 @@ Item {
             anchors.margins: 28
             spacing: 18
 
-            // Cabecera tipo píldora en verde #2D6A4F
+            // Cabecera del cuadro de acceso
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
                 width: 240
@@ -144,7 +144,7 @@ Item {
 
             Item { Layout.fillHeight: true }
 
-            // Botones Aceptar y Cancelar en verde #2D6A4F
+            // Botones de acción
             RowLayout {
                 Layout.alignment: Qt.AlignRight
                 spacing: 14

@@ -81,7 +81,7 @@ void ControladorApp::inicializar()
             m_consignas.insert(c.cultivo, c);
     }
 
-    // Arranque limpio sin alarmas iniciales (AL-05 solo se emite si realmente supera 1.50 kPa)
+    // Emite la alarma AL-05 solo si el DPV inicial del invernadero 2 supera 1.50 kPa
     const double dpvInv2 = m_sim->invernaderos().at(1).dpv;
     if (dpvInv2 > 1.50) {
         onCondicionCritica(
@@ -153,7 +153,7 @@ void ControladorApp::setVistaActiva(int v)
 {
     if (m_vistaActiva == v)
         return;
-    // RF-05: restringir vista de Programación si el rol es Agricultor
+    // El perfil Agricultor no tiene acceso a la pestaña de programación y consignas
     if (v == 4 && !m_acceso->esTecnico()) {
         mostrarToast(QStringLiteral("Acceso restringido: solo el perfil Técnico puede editar Programación y Consignas."), true);
         return;
@@ -299,7 +299,8 @@ void ControladorApp::silenciarAlarma()
     emit alertaGlobalCambiada();
 }
 
-QString ControladorApp::validarCosecha(const QString &kgTexto, const QString &destrioTexto, const QString &fecha) const
+    // Validación de campos para registro de cosecha
+    QString ControladorApp::validarCosecha(const QString &kgTexto, const QString &destrioTexto, const QString &fecha) const
 {
     bool okKg = false;
     const double kg = kgTexto.trimmed().replace(',', '.').toDouble(&okKg);
@@ -398,7 +399,7 @@ QString ControladorApp::validarRegla(const QString &nombre, const QString &varia
     if (!esFranjaValida(franjaInicio, franjaFin))
         return QStringLiteral("Usa formato HH:mm distinto para inicio y fin (ej. 12:00 y 16:30).");
 
-    // Comprobar solapamiento básico de reglas con el mismo nombre
+    // Evita guardar dos reglas distintas con el mismo nombre
     const auto &lista = m_regModel->items();
     for (int i = 0; i < lista.size(); ++i) {
         if (i == editarRow) continue;
