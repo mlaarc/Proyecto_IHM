@@ -27,23 +27,44 @@ El sistema reemplaza los controladores tradicionales basados en pantallas de tex
 
 ## 🏗️ Arquitectura y Estructura del Repositorio
 
-El proyecto sigue una separación estricta entre la **capa lógica en C++** (`Q_PROPERTY`, *signals/slots*, modelos `QAbstractListModel` / `QAbstractTableModel` y **SQLite**) y la **interfaz declarativa en QML**:
+El proyecto sigue una separación estricta entre la **capa lógica en C++** (`Q_PROPERTY`, *signals/slots*, modelos `QAbstractListModel` / `QAbstractTableModel` y **SQLite**) y la **interfaz declarativa en QML** empaquetada mediante `qml.qrc`:
 
-    proyecto-ihm/
-    ├── controladorapp.h/.cpp       # Controlador principal expuesto a QML (appCtrl): vistas, modo táctil, reloj, toasts y CSV
-    ├── controlacceso.h/.cpp        # Autenticación, gestión de roles (Técnico / Agricultor) y errores de acceso
-    ├── simuladorinvernadero.h/.cpp # Motor de simulación climática (DPV, actuadores, válvulas y fallos AL-01 a AL-07)
-    ├── Main.qml                    # ApplicationWindow, MenuBar de escritorio, sincronización Día/Noche y diálogo Acerca de
-    ├── BarraGlobal.qml             # Navegación (5 vistas), telemetría exterior (píldora), reloj, Oficina/Caseta y banner P1
-    ├── BotonAccion.qml             # Botón reutilizable con variantes semánticas y soporte Día/Noche
-    ├── ViewLogin.qml               # Overlay modal de inicio de sesión adaptado a modo claro y oscuro
-    ├── ViewSupervision.qml         # Vista 1: Panel general de los 3 invernaderos y control de actuadores
-    ├── ViewSectores.qml            # Vista 2: Mapa de 6 sectores, sustrato (Pot. Mátrico, CE, pH) y registro de cosecha
-    ├── ViewAlarmas.qml             # Vista 3: Centro de alarmas priorizadas (P1 / P2 / P3) y rearme guiado
-    ├── ViewHistoricos.qml          # Vista 4: Gráficas temporales (24 h), tabla SQLite filtrable y exportación CSV
-    ├── ViewProgramacion.qml        # Vista 5: Reglas y consignas día/noche por cultivo (solo perfil Técnico)
-    └── estilo/
-        └── Estilo.qml              # Singleton con paleta Día/Noche, tipografía, radios y helpers ISA-18.2
+    aplicacion_final/
+    ├── aplicacion_final.pro          # Archivo de proyecto Qt (qmake)
+    ├── Headers/
+    │   ├── basedatos.h               # Persistencia local en SQLite
+    │   ├── controlacceso.h           # Autenticación y gestión de roles (Técnico / Agricultor)
+    │   ├── controladorapp.h          # Controlador principal expuesto a QML (appCtrl)
+    │   ├── datos.h                   # Estructuras de datos agronómicos, alarmas y registros
+    │   ├── modelos.h                 # Modelos Qt para vistas y tablas
+    │   └── simuladorinvernadero.h    # Motor de simulación climática y fallos AL-01 a AL-07
+    ├── Sources/
+    │   ├── basedatos.cpp
+    │   ├── controlacceso.cpp
+    │   ├── controladorapp.cpp
+    │   ├── main.cpp                  # Punto de entrada y arranque de QQmlApplicationEngine
+    │   ├── modelos.cpp
+    │   └── simuladorinvernadero.cpp
+    └── Resources/
+        └── qml.qrc
+            └── /
+                ├── estilo/
+                │   ├── Estilo.qml                # Singleton con paleta Día/Noche, tipografía y helpers ISA-18.2
+                │   └── qmldir
+                ├── BarraGlobal.qml               # Navegación (5 vistas), clima exterior, reloj, Oficina/Caseta y banner P1
+                ├── BotonAccion.qml               # Botón reutilizable con variantes semánticas y soporte Día/Noche
+                ├── DialogoAlarmaBomba.qml        # Checklist físico previo al rearme de bomba (AL-02)
+                ├── DialogoConfirmacion.qml       # Confirmación en dos pasos para acciones críticas
+                ├── GraficaTendencia.qml          # Gráfica de curvas climáticas y banda de actuadores (24 h)
+                ├── Main.qml                      # ApplicationWindow, MenuBar, tema Día/Noche y diálogo Acerca de
+                ├── MapaSectores.qml              # Visualización interactiva de los 6 sectores (1A–3B)
+                ├── TarjetaInvernadero.qml        # Tarjeta individual de invernadero con KPIs y actuadores
+                ├── ViewAlarmas.qml               # Vista 3: Centro de alarmas priorizadas (P1 / P2 / P3)
+                ├── ViewHistoricos.qml            # Vista 4: Tendencias, tabla SQLite filtrable y exportación CSV
+                ├── ViewLogin.qml                 # Overlay modal de inicio de sesión adaptado a Día/Noche
+                ├── ViewProgramacion.qml          # Vista 5: Reglas y consignas día/noche (solo perfil Técnico)
+                ├── ViewSectores.qml              # Vista 2: Detalle de sustrato, válvulas y registro de cosecha
+                └── ViewSupervision.qml           # Vista 1: Panel general de los 3 invernaderos
 
 ### Vistas y Módulos del Sistema
 
@@ -55,16 +76,6 @@ El proyecto sigue una separación estricta entre la **capa lógica en C++** (`Q_
 | **3** | **Centro de Alarmas (`3. Alarmas`)** | Listado priorizado (`P1` Crítica / `P2` Aviso / `P3` Info), silenciado, reconocimiento y checklist de rearme |
 | **4** | **Históricos (`4. Históricos`)** | Curvas de las últimas 24 h (Tª, HR, DPV y banda de actuadores), tabla SQLite filtrable y exportación CSV |
 | **5** | **Programación (`5. Reglas`)** | Configuración de consignas día/noche por cultivo (restringida al perfil Técnico) |
-
----
-
-## 🛠️ Requisitos Técnicos
-
-- **Framework:** **Qt 6** (`QtQuick`, `QtQuick.Controls.Basic`, `QtQuick.Layouts`, `QtSql`).
-- **Lenguajes:** **QML** para la interfaz declarativa y **C++17** para controladores, simulación, modelos y persistencia.
-- **Modelos Qt:** `InvernaderoModel`, `SectorModel`, `AlarmaModel`, `ReglaModel`, `CosechaModel`, `HistoricoTableModel`.
-- **Persistencia:** Base de datos local **SQLite** (`BaseDatos`) y exportación a **CSV**.
-- **IDE recomendado:** **Qt Creator** con kit de **Qt 6**.
 
 ---
 
@@ -80,7 +91,7 @@ El proyecto sigue una separación estricta entre la **capa lógica en C++** (`Q_
 
 | Perfil | Usuario | Contraseña | Permisos |
 | :--- | :--- | :--- | :--- |
-| **Técnico** | `marc` | `trufanala2` | Acceso completo (incluye Programación y Consignas) |
+| **Técnico** | `marc` | `1234` | Acceso completo (incluye Programación y Consignas) |
 | **Técnico** | `tecnico` | `tecnico2026` | Acceso completo (incluye Programación y Consignas) |
 | **Agricultor** | `agricultor` | `campo2026` | Operación diaria en caseta (sin edición de consignas) |
 
