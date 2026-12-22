@@ -1,4 +1,4 @@
-// ViewSectores.qml — Contenedor 3 del Diagrama de Contenidos (RF-02 / RF-11 / S8 StateGroup).
+// ViewSectores.qml — Contenedor 3 del Diagrama de Contenidos (RF-02 / RF-11).
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -46,7 +46,7 @@ Item {
         return new Date()
     }
 
-    // Validación en doble capa (S8: client-side + Q_INVOKABLE C++)
+    // Validación en doble capa
     function validarFormCosecha() {
         var err = appCtrl.validarCosecha(inputKg.text, inputDestrio.text, inputFecha.text)
         if (inputKg.text.trim() === "" && inputDestrio.text.trim() === "") {
@@ -61,7 +61,6 @@ Item {
         }
     }
 
-    // Gestión declarativa del estado del formulario (patrón StateGroup S8)
     StateGroup {
         id: estadoCosecha
         state: "vacio"
@@ -142,7 +141,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: 12
 
-                // --- Tarjeta Izquierda: Sustrato, fertirrigación y válvula ---
+                // Tarjeta Izquierda: Sustrato, fertirrigación y válvula
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -264,7 +263,7 @@ Item {
                     }
                 }
 
-                // --- Tarjeta Derecha: Formulario de cosecha (RF-11, doble validación + StateGroup) ---
+                // Tarjeta Derecha: Formulario de cosecha (RF-11, doble validación + StateGroup)
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
