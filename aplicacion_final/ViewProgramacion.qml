@@ -1,4 +1,5 @@
-// Vista de programación de reglas automáticas y consignas día/noche por cultivo
+// ViewProgramacion.qml — Contenedor 5 del Diagrama de Contenidos (RF-05 / RF-06 / RF-10).
+// Incluye Reglas Automáticas (CRUD completo) y Consignas Día/Noche por cultivo agrupadas según Gestalt.
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -10,6 +11,11 @@ Item {
     property int pestanaActiva: 0   // 0: Reglas Automáticas, 1: Consignas Día/Noche
     property string cultivoActivo: "Tomate"
     property int editandoFila: -1
+
+    readonly property color colorCampoFondo: Estilo.oscuro ? "#162032" : "#FFFFFF"
+    readonly property color colorCampoTexto: Estilo.oscuro ? "#F1F5F9" : "#1A2421"
+    readonly property color colorCampoPlaceholder: Estilo.oscuro ? "#94A3B8" : "#6E8278"
+    readonly property color colorCampoBorde: Estilo.oscuro ? "#475569" : "#CFDAD3"
 
     function cargarConsigna(cultivo) {
         viewProg.cultivoActivo = cultivo
@@ -74,6 +80,90 @@ Item {
         dlgRegla.open()
     }
 
+    component CampoTextoOscuro: TextField {
+        Layout.fillWidth: true
+        implicitHeight: 38
+        font.pixelSize: Estilo.fuenteBase
+        color: viewProg.colorCampoTexto
+        placeholderTextColor: viewProg.colorCampoPlaceholder
+        selectedTextColor: "#FFFFFF"
+        selectionColor: Estilo.primario
+        verticalAlignment: TextInput.AlignVCenter
+        leftPadding: 10
+        rightPadding: 10
+
+        background: Rectangle {
+            radius: Estilo.radioPequeno
+            color: viewProg.colorCampoFondo
+            border.color: parent.activeFocus ? Estilo.primarioHover : viewProg.colorCampoBorde
+            border.width: parent.activeFocus ? 1.5 : 1
+        }
+    }
+
+    component ComboOscuro: ComboBox {
+        Layout.fillWidth: true
+        implicitHeight: 38
+        font.pixelSize: Estilo.fuenteBase
+
+        contentItem: Text {
+            text: parent.displayText
+            font: parent.font
+            color: viewProg.colorCampoTexto
+            verticalAlignment: Text.AlignVCenter
+            leftPadding: 10
+            rightPadding: 28
+            elide: Text.ElideRight
+        }
+
+        background: Rectangle {
+            radius: Estilo.radioPequeno
+            color: viewProg.colorCampoFondo
+            border.color: parent.popup.visible ? Estilo.primarioHover : viewProg.colorCampoBorde
+            border.width: 1
+        }
+
+        popup: Popup {
+            y: parent.height + 2
+            width: parent.width
+            implicitHeight: Math.min(contentItem.implicitHeight + 6, 220)
+            padding: 3
+
+            background: Rectangle {
+                radius: Estilo.radioPequeno
+                color: Estilo.superficie
+                border.color: Estilo.bordeFuerte
+                border.width: 1
+            }
+
+            contentItem: ListView {
+                clip: true
+                implicitHeight: contentHeight
+                model: parent.parent.delegateModel
+                currentIndex: parent.parent.highlightedIndex
+                ScrollIndicator.vertical: ScrollIndicator {}
+            }
+        }
+
+        delegate: ItemDelegate {
+            width: parent ? parent.width : 120
+            height: 36
+            highlighted: ListView.isCurrentItem
+
+            background: Rectangle {
+                color: highlighted ? Estilo.primarioSuaveBg : Estilo.superficie
+            }
+
+            contentItem: Text {
+                text: modelData
+                font: parent.font
+                color: highlighted ? Estilo.primarioOscuro : Estilo.texto
+                verticalAlignment: Text.AlignVCenter
+                leftPadding: 10
+                elide: Text.ElideRight
+            }
+        }
+    }
+
     Component.onCompleted: cargarConsigna("Tomate")
 
     ColumnLayout {
@@ -81,7 +171,7 @@ Item {
         anchors.margins: 12
         spacing: 12
 
-        // Cabecera y selector de subpestaña
+        // --- Cabecera y selector de pestaña ---
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
@@ -119,7 +209,7 @@ Item {
                             text: "Reglas Automáticas"
                             font.pixelSize: Estilo.fuenteSmall
                             font.bold: true
-                            color: viewProg.pestanaActiva === 0 ? "white" : Estilo.texto
+                            color: viewProg.pestanaActiva === 0 ? (Estilo.oscuro ? "#062814" : "white") : Estilo.texto
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -139,7 +229,7 @@ Item {
                             text: "Consignas Día/Noche"
                             font.pixelSize: Estilo.fuenteSmall
                             font.bold: true
-                            color: viewProg.pestanaActiva === 1 ? "white" : Estilo.texto
+                            color: viewProg.pestanaActiva === 1 ? (Estilo.oscuro ? "#062814" : "white") : Estilo.texto
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -151,7 +241,9 @@ Item {
             }
         }
 
-        // Pestaña 0: listado y gestión de reglas automáticas
+        // ============================================================
+        // PESTAÑA 0: REGLAS AUTOMÁTICAS
+        // ============================================================
         Rectangle {
             visible: viewProg.pestanaActiva === 0
             Layout.fillWidth: true
@@ -267,7 +359,9 @@ Item {
             }
         }
 
-        // Pestaña 1: consignas agronómicas diurnas y nocturnas por cultivo
+        // ============================================================
+        // PESTAÑA 1: CONSIGNAS DÍA/NOCHE (REORGANIZADO SEGÚN GESTALT)
+        // ============================================================
         ColumnLayout {
             visible: viewProg.pestanaActiva === 1
             Layout.fillWidth: true
@@ -370,8 +464,8 @@ Item {
                             columns: 2; Layout.fillWidth: true; columnSpacing: 12; rowSpacing: 4
                             Text { text: "Tª Día Mín (°C)"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
                             Text { text: "Tª Día Máx (°C)"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-                            TextField { id: tfTDiaMin; Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly; color: Estilo.texto }
-                            TextField { id: tfTDiaMax; Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly; color: Estilo.texto }
+                            CampoTextoOscuro { id: tfTDiaMin; inputMethodHints: Qt.ImhFormattedNumbersOnly }
+                            CampoTextoOscuro { id: tfTDiaMax; inputMethodHints: Qt.ImhFormattedNumbersOnly }
                         }
 
                         Text { text: "Horario Nocturno"; font.pixelSize: Estilo.fuenteMicro; font.bold: true; color: Estilo.textoSecundario; Layout.topMargin: 8 }
@@ -379,8 +473,8 @@ Item {
                             columns: 2; Layout.fillWidth: true; columnSpacing: 12; rowSpacing: 4
                             Text { text: "Tª Noche Mín (°C)"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
                             Text { text: "Tª Noche Máx (°C)"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-                            TextField { id: tfTNocheMin; Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly; color: Estilo.texto }
-                            TextField { id: tfTNocheMax; Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly; color: Estilo.texto }
+                            CampoTextoOscuro { id: tfTNocheMin; inputMethodHints: Qt.ImhFormattedNumbersOnly }
+                            CampoTextoOscuro { id: tfTNocheMax; inputMethodHints: Qt.ImhFormattedNumbersOnly }
                         }
 
                         Item { Layout.fillHeight: true }
@@ -413,8 +507,8 @@ Item {
                             columns: 2; Layout.fillWidth: true; columnSpacing: 12; rowSpacing: 4
                             Text { text: "DPV Mín (kPa)"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
                             Text { text: "DPV Máx (kPa)"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-                            TextField { id: tfDpvMin; Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly; color: Estilo.texto }
-                            TextField { id: tfDpvMax; Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly; color: Estilo.texto }
+                            CampoTextoOscuro { id: tfDpvMin; inputMethodHints: Qt.ImhFormattedNumbersOnly }
+                            CampoTextoOscuro { id: tfDpvMax; inputMethodHints: Qt.ImhFormattedNumbersOnly }
                         }
 
                         Text { text: "Humedad de Sustrato"; font.pixelSize: Estilo.fuenteMicro; font.bold: true; color: Estilo.textoSecundario; Layout.topMargin: 8 }
@@ -422,8 +516,8 @@ Item {
                             columns: 2; Layout.fillWidth: true; columnSpacing: 12; rowSpacing: 4
                             Text { text: "Cap. Campo (kPa)"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
                             Text { text: "Pto. Marchitez (kPa)"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-                            TextField { id: tfCapCampo; Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly; color: Estilo.texto }
-                            TextField { id: tfPtoMarchitez; Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly; color: Estilo.texto }
+                            CampoTextoOscuro { id: tfCapCampo; inputMethodHints: Qt.ImhFormattedNumbersOnly }
+                            CampoTextoOscuro { id: tfPtoMarchitez; inputMethodHints: Qt.ImhFormattedNumbersOnly }
                         }
 
                         Item { Layout.fillHeight: true }
@@ -456,8 +550,8 @@ Item {
                             columns: 2; Layout.fillWidth: true; columnSpacing: 12; rowSpacing: 4
                             Text { text: "CE Mín (dS/m)"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
                             Text { text: "CE Máx (dS/m)"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-                            TextField { id: tfCeMin; Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly; color: Estilo.texto }
-                            TextField { id: tfCeMax; Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly; color: Estilo.texto }
+                            CampoTextoOscuro { id: tfCeMin; inputMethodHints: Qt.ImhFormattedNumbersOnly }
+                            CampoTextoOscuro { id: tfCeMax; inputMethodHints: Qt.ImhFormattedNumbersOnly }
                         }
 
                         Text { text: "Acidez de la Solución"; font.pixelSize: Estilo.fuenteMicro; font.bold: true; color: Estilo.textoSecundario; Layout.topMargin: 8 }
@@ -465,8 +559,8 @@ Item {
                             columns: 2; Layout.fillWidth: true; columnSpacing: 12; rowSpacing: 4
                             Text { text: "pH Mín"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
                             Text { text: "pH Máx"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-                            TextField { id: tfPhMin; Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly; color: Estilo.texto }
-                            TextField { id: tfPhMax; Layout.fillWidth: true; inputMethodHints: Qt.ImhFormattedNumbersOnly; color: Estilo.texto }
+                            CampoTextoOscuro { id: tfPhMin; inputMethodHints: Qt.ImhFormattedNumbersOnly }
+                            CampoTextoOscuro { id: tfPhMax; inputMethodHints: Qt.ImhFormattedNumbersOnly }
                         }
 
                         Item { Layout.fillHeight: true }
@@ -510,7 +604,7 @@ Item {
         }
     }
 
-    // Diálogo modal para crear o editar una regla automática
+    // --- Diálogo para crear o editar regla automática ---
     Dialog {
         id: dlgRegla
         modal: true
@@ -518,6 +612,33 @@ Item {
         width: 480
         title: "Nueva Regla Automática"
         standardButtons: Dialog.Save | Dialog.Cancel
+
+        header: Rectangle {
+            implicitHeight: 46
+            color: Estilo.superficieSuave
+            radius: Estilo.radioMedio
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 10
+                color: parent.color
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                text: dlgRegla.title
+                font.pixelSize: Estilo.fuenteSubtitulo
+                font.bold: true
+                color: Estilo.texto
+                elide: Text.ElideRight
+            }
+        }
 
         background: Rectangle {
             color: Estilo.superficie
@@ -530,7 +651,7 @@ Item {
             spacing: 10
 
             Text { text: "Nombre de la regla"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-            TextField { id: tfNombreRegla; Layout.fillWidth: true; placeholderText: "Ej. Ventilación por calor"; color: Estilo.texto }
+            CampoTextoOscuro { id: tfNombreRegla; placeholderText: "Ej. Ventilación por calor" }
 
             RowLayout {
                 Layout.fillWidth: true
@@ -538,18 +659,16 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     Text { text: "Invernadero"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-                    ComboBox {
+                    ComboOscuro {
                         id: cbInvRegla
-                        Layout.fillWidth: true
                         model: ["Global", "INV-01", "INV-02", "INV-03"]
                     }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
                     Text { text: "Variable"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-                    ComboBox {
+                    ComboOscuro {
                         id: cbVarRegla
-                        Layout.fillWidth: true
                         model: ["Tª Interior", "DPV", "Potencial Mátrico", "Radiación"]
                     }
                 }
@@ -561,21 +680,20 @@ Item {
                 ColumnLayout {
                     Layout.preferredWidth: 110
                     Text { text: "Condición"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-                    ComboBox {
+                    ComboOscuro {
                         id: cbOpRegla
-                        Layout.fillWidth: true
                         model: [">", "<", ">=", "<="]
                     }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
                     Text { text: "Umbral"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-                    TextField { id: tfUmbralRegla; Layout.fillWidth: true; placeholderText: "Ej. 28"; color: Estilo.texto }
+                    CampoTextoOscuro { id: tfUmbralRegla; placeholderText: "Ej. 28" }
                 }
             }
 
             Text { text: "Acción asociada"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-            TextField { id: tfAccionRegla; Layout.fillWidth: true; placeholderText: "Ej. Abrir cenitales"; color: Estilo.texto }
+            CampoTextoOscuro { id: tfAccionRegla; placeholderText: "Ej. Abrir cenitales" }
 
             RowLayout {
                 Layout.fillWidth: true
@@ -583,12 +701,12 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     Text { text: "Inicio (HH:mm)"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-                    TextField { id: tfFranjaIni; Layout.fillWidth: true; text: "08:00"; color: Estilo.texto }
+                    CampoTextoOscuro { id: tfFranjaIni; text: "08:00" }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
                     Text { text: "Fin (HH:mm)"; font.pixelSize: Estilo.fuenteSmall; color: Estilo.texto }
-                    TextField { id: tfFranjaFin; Layout.fillWidth: true; text: "20:00"; color: Estilo.texto }
+                    CampoTextoOscuro { id: tfFranjaFin; text: "20:00" }
                 }
             }
 
