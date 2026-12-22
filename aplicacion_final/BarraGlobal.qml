@@ -1,4 +1,6 @@
-// Barra superior fija con navegación, clima exterior, reloj y banner de alarma crítica
+// BarraGlobal.qml — Contenedor 1 del Diagrama de Contenidos (persistente).
+// Incluye navegación, contador global de alarmas + silenciar, clima exterior (Tª/HR/viento/lluvia),
+// modo Caseta/Oficina y banner P1 dinámico (ISA-18.2 / E1–E3).
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -10,7 +12,7 @@ Rectangle {
     Layout.preferredHeight: appCtrl.hayCritica ? 104 : 60
     color: simulador.esHorarioNocturno ? "#0F172A" : Estilo.primarioOscuro
 
-    // Parpadeo de aviso cuando hay una alarma P1 sin reconocer
+    // Pulso visual suave en alarma P1 sin reconocer (Tema 2 / Entrega 3)
     property bool parpadeo: false
     Timer {
         interval: 650
@@ -31,7 +33,7 @@ Rectangle {
             Layout.rightMargin: 8
             spacing: 6
 
-            // Pestañas principales de navegación
+            // 1. Navegación principal (botón >= 44 px Fitts)
             BotonAccion {
                 variante: "nav"
                 implicitWidth: appCtrl.esModoTactil ? 82 : 124
@@ -73,7 +75,7 @@ Rectangle {
 
             Item { Layout.fillWidth: true }
 
-            // Resumen meteorológico exterior (no interactivo)
+            // 2. Clima exterior y seguridad meteorológica (RF-01) — Estilo píldora informativa (NO botón)
             Rectangle {
                 property bool enAlerta: simulador.vientoCritico || simulador.lluviaDetectada
                 color: enAlerta
@@ -132,7 +134,7 @@ Rectangle {
                 }
             }
 
-            // Reloj del sistema
+            // 3. Reloj (visible siempre con estilo informativo)
             Text {
                 text: appCtrl.horaActual
                 color: simulador.esHorarioNocturno ? "#94A3B8" : Estilo.primarioClaro
@@ -142,24 +144,24 @@ Rectangle {
                 Layout.rightMargin: 6
             }
 
-            // Conmutador entre modo Caseta táctil y Oficina
+            // 4. Selector plataforma Caseta / Oficina (RNF-01 / RNF-02)
             BotonAccion {
                 variante: "nav"
                 implicitWidth: appCtrl.esModoTactil ? 92 : 140
-                text: appCtrl.esModoTactil ? "Caseta" : "Oficina"
+                text: appCtrl.esModoTactil ? "Caseta" : "Oficina 1920×1080"
                 onClicked: appCtrl.esModoTactil = !appCtrl.esModoTactil
             }
 
-            // Cierre de sesión
+            // 5. Cerrar sesión (mismo estilo que los demás botones de la barra)
             BotonAccion {
-                variante: "peligro"
+                variante: "nav"
                 implicitWidth: 74
                 text: "Salir"
                 onClicked: controlAcceso.cerrarSesion()
             }
         }
 
-        // Banner desplegable para alarmas críticas P1
+        // Banner dinámico de Alarma Crítica P1 (ISA-18.2 / E1–E3)
         Rectangle {
             visible: appCtrl.hayCritica
             Layout.fillWidth: true
